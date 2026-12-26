@@ -1,0 +1,92 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17231d">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin sign in — Ochudo Lands and Estate</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'estate/ochudo-mark.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'estate/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'estate/admin.css' %}">
+  </head>
+  <body class="dashboard-page">
+    <header class="dashboard-topbar">
+      <a class="brand" href="{% url 'estate:home' %}" aria-label="Ochudo Lands and Estate home">
+        <span class="brand-mark" aria-hidden="true"><img src="{% static 'estate/ochudo-mark.svg' %}" alt=""></span>
+        <span class="brand-name">OCHUDO <span>LANDS AND ESTATE</span></span>
+      </a>
+      <div class="dashboard-top-actions">
+        <label class="dashboard-language">
+          <span class="visually-hidden" data-i18n="languageLabel">Language</span>
+          <select id="language-select" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option></select>
+        </label>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>
+        </button>
+        <a class="dashboard-site-link" href="{% url 'estate:home' %}"><span data-i18n="viewWebsite">View website</span><span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main class="auth-panel dashboard-main">
+      <section class="auth-card" aria-labelledby="auth-title">
+        <p class="eyebrow"><span class="eyebrow-line"></span><span>OCHUDO LANDS AND ESTATE</span></p>
+        <h1 id="auth-title" data-i18n="authTitle">Admin <em>sign in.</em></h1>
+        <p class="dashboard-lead" data-i18n="authIntro">Sign in with your Django superuser email and password.</p>
+        {% if form.errors %}
+          <p class="form-message" role="alert" data-i18n="authError">Sign-in failed. Check your email and password.</p>
+        {% endif %}
+        <form id="login-form" class="auth-form" method="post">
+          {% csrf_token %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+          <label>
+            <span data-i18n="emailLabel">Email</span>
+            <input name="{{ form.username.html_name }}" type="email" value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus>
+          </label>
+          <label>
+            <span data-i18n="passwordLabel">Password</span>
+            <input name="{{ form.password.html_name }}" type="password" autocomplete="current-password" required>
+          </label>
+          <button class="button button-dark" type="submit"><span data-i18n="signIn">Sign in</span><span aria-hidden="true">↗</span></button>
+        </form>
+      </section>
+    </main>
+
+    <footer class="dashboard-footer">
+      <span>© <span id="current-year"></span> OCHUDO LANDS AND ESTATE</span>
+      <a href="{% url 'estate:home' %}"><span data-i18n="backToWebsite">Back to the website</span><span aria-hidden="true">↗</span></a>
+    </footer>
+    <script>
+      const copy = {
+        en: { languageLabel: "Language", viewWebsite: "View website", authTitle: "Admin <em>sign in.</em>", authIntro: "Sign in with your Django superuser email and password.", authError: "Sign-in failed. Check your email and password.", emailLabel: "Email", passwordLabel: "Password", signIn: "Sign in", backToWebsite: "Back to the website" },
+        fr: { languageLabel: "Langue", viewWebsite: "Voir le site", authTitle: "Connexion <em>admin.</em>", authIntro: "Connectez-vous avec l'adresse e-mail et le mot de passe du superutilisateur Django.", authError: "Échec de connexion. Vérifiez votre e-mail et votre mot de passe.", emailLabel: "E-mail", passwordLabel: "Mot de passe", signIn: "Se connecter", backToWebsite: "Retour au site" }
+      };
+      const languageSelect = document.querySelector("#language-select");
+      const language = localStorage.getItem("ochudo-language") === "fr" ? "fr" : "en";
+      languageSelect.value = language;
+      document.documentElement.lang = language;
+      document.querySelectorAll("[data-i18n]").forEach(node => {
+        const value = copy[language][node.dataset.i18n];
+        if (value.includes("<")) node.innerHTML = value;
+        else node.textContent = value;
+      });
+      languageSelect.addEventListener("change", event => {
+        localStorage.setItem("ochudo-language", event.target.value);
+        location.reload();
+      });
+      document.querySelector(".theme-toggle").addEventListener("click", () => {
+        const dark = document.body.dataset.theme !== "dark";
+        document.body.dataset.theme = dark ? "dark" : "light";
+        localStorage.setItem("ochudo-theme", dark ? "dark" : "light");
+      });
+      const theme = localStorage.getItem("ochudo-theme");
+      document.body.dataset.theme = theme === "light" ? "light" : "dark";
+      document.querySelector("#current-year").textContent = new Date().getFullYear();
+    </script>
+  </body>
+</html>

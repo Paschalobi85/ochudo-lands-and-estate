@@ -1,0 +1,145 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17231d">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin dashboard — Ochudo Lands and Estate</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'estate/ochudo-mark.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'estate/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'estate/admin.css' %}">
+  </head>
+  <body class="dashboard-page">
+    <header class="dashboard-topbar">
+      <a class="brand" href="{% url 'estate:home' %}" aria-label="Ochudo Lands and Estate home">
+        <span class="brand-mark" aria-hidden="true"><img src="{% static 'estate/ochudo-mark.svg' %}" alt=""></span>
+        <span class="brand-name">OCHUDO <span>LANDS AND ESTATE</span></span>
+      </a>
+      <div class="dashboard-top-actions">
+        <span class="auth-user" id="auth-user">{{ request.user.email|default:request.user.username }}</span>
+        <form class="logout-form" action="{% url 'estate:admin-logout' %}" method="post">
+          {% csrf_token %}
+          <button class="sign-out-button" id="sign-out-button" type="submit" data-i18n="signOut">Sign out</button>
+        </form>
+        <label class="dashboard-language">
+          <span class="visually-hidden" data-i18n="languageLabel">Language</span>
+          <select id="language-select" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option></select>
+        </label>
+        <button class="icon-button theme-toggle" type="button" data-i18n-aria-label="themeToggle" aria-label="Switch color theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>
+        </button>
+        <a class="dashboard-site-link" href="{% url 'estate:home' %}"><span data-i18n="viewWebsite">View website</span><span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main class="dashboard-main" id="dashboard-main">
+      <section class="dashboard-intro">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="dashboardEyebrow">OCHUDO LANDS AND ESTATE</span></p>
+          <h1 data-i18n="dashboardTitle">Admin <em>dashboard.</em></h1>
+          <p class="dashboard-lead" data-i18n="dashboardLead">Manage land listings, availability, media, and enquiry details from one place.</p>
+        </div>
+        <span class="local-badge"><span></span><span data-i18n="secureBadge">SECURE ADMIN</span></span>
+      </section>
+
+      <section class="dashboard-stats" aria-label="Listing overview" data-i18n-aria-label="statsLabel">
+        <article class="stat-card">
+          <span class="stat-label" data-i18n="totalListings">TOTAL LISTINGS</span>
+          <strong id="total-count">0</strong>
+          <span class="stat-note" data-i18n="inventoryNote">Your current land inventory</span>
+        </article>
+        <article class="stat-card stat-available">
+          <span class="stat-label" data-i18n="availableListings">AVAILABLE</span>
+          <strong id="available-count">0</strong>
+          <span class="stat-note" data-i18n="readyForEnquiry">Ready for enquiries</span>
+        </article>
+        <article class="stat-card stat-unavailable">
+          <span class="stat-label" data-i18n="unavailableListings">NOT AVAILABLE</span>
+          <strong id="unavailable-count">0</strong>
+          <span class="stat-note" data-i18n="archivedOrSold">Sold or temporarily unavailable</span>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <aside class="dashboard-sidebar">
+          <section class="dashboard-panel contact-panel" id="whatsapp-settings" aria-labelledby="whatsapp-settings-title">
+            <div class="contact-panel-icon" aria-hidden="true">↗</div>
+            <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="enquirySettings">WHATSAPP SETTINGS</span></p>
+            <h2 id="whatsapp-settings-title" data-i18n="whatsappTitle">WhatsApp <em>number.</em></h2>
+            <p data-i18n="whatsappIntro">Set the number buyers should message. Save a new number any time to replace it for all website enquiries.</p>
+            <div class="contact-number"><span data-i18n="currentNumber">CURRENT WHATSAPP NUMBER</span><strong id="current-number-display" aria-live="polite">Not set</strong></div>
+            <form id="whatsapp-form" class="dashboard-whatsapp-form">
+              <label for="whatsapp-number" data-i18n="whatsappLabel">WhatsApp number (international format, digits only)</label>
+              <input id="whatsapp-number" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="e.g. 233XXXXXXXXX" data-i18n-placeholder="phonePlaceholder" pattern="[0-9]{7,15}">
+              <small data-i18n="whatsappHint">Use 7–15 digits, including country code. Enter a new number and save to update; leave blank and save to remove it.</small>
+              <button class="button button-outline" type="submit"><span data-i18n="saveNumber">Save number</span><span aria-hidden="true">↗</span></button>
+            </form>
+          </section>
+
+          <section class="dashboard-panel editor-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="listingEditor">LISTING EDITOR</span></p>
+                <h2 id="form-heading" data-i18n="addLandTitle">Add a <em>land listing.</em></h2>
+              </div>
+              <span class="panel-step">01</span>
+            </div>
+            <p class="panel-description" data-i18n="formIntro">Share clear details so buyers know what to expect.</p>
+            <form id="listing-form" class="dashboard-form">
+              <label><span data-i18n="landNameLabel">Land / project name</span><input name="name" required maxlength="100" placeholder="e.g. Greenview Estate" data-i18n-placeholder="defaultPlaceholderName"></label>
+              <label><span data-i18n="locationLabel">Location</span><input name="location" required maxlength="120" placeholder="City, region" data-i18n-placeholder="defaultPlaceholderLocation"></label>
+              <div class="dashboard-form-row">
+                <label><span data-i18n="sizeLabel">Plot size</span><input name="size" required maxlength="50" placeholder="e.g. 500 sqm" data-i18n-placeholder="defaultPlaceholderSize"></label>
+                <label><span data-i18n="priceLabel">Price / price note</span><input name="price" required maxlength="60" placeholder="e.g. Contact for pricing" data-i18n-placeholder="defaultPlaceholderPrice"></label>
+              </div>
+              <label><span data-i18n="descriptionLabel">Location &amp; land description</span><textarea name="description" required rows="4" maxlength="1000" placeholder="Describe the land, its surroundings, and useful location details." data-i18n-placeholder="defaultPlaceholderDescription"></textarea></label>
+              <label class="dashboard-upload"><span data-i18n="mediaLabel">Photos and videos</span><input name="media" type="file" accept="image/*,video/*" multiple><small data-i18n="mediaHint">Select multiple photos and videos of the land.</small></label>
+              <p id="current-media" class="current-media" hidden></p>
+              <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+              <div class="form-actions">
+                <button class="button button-dark" id="submit-listing" type="submit"><span data-i18n="addListing">Add listing</span><span aria-hidden="true">↗</span></button>
+                <button class="cancel-edit" id="cancel-edit" type="button" data-i18n="cancelEdit" hidden>Cancel edit</button>
+              </div>
+            </form>
+          </section>
+
+        </aside>
+
+        <section class="dashboard-panel inventory-panel" aria-labelledby="inventory-title">
+          <div class="inventory-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="yourInventory">YOUR INVENTORY</span></p>
+              <h2 id="inventory-title" data-i18n="inventoryTitle">Land <em>listings.</em></h2>
+            </div>
+            <span class="inventory-total"><span id="visible-count">0</span> <span data-i18n="records">records</span></span>
+          </div>
+          <div class="inventory-tools">
+            <label class="inventory-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+              <input id="inventory-search" type="search" placeholder="Search listings" data-i18n-placeholder="searchListings" data-i18n-aria-label="searchListings">
+            </label>
+            <label class="inventory-filter-label">
+              <span class="visually-hidden" data-i18n="filterStatus">Filter by status</span>
+              <select id="status-filter"><option value="all" data-i18n="allStatus">All listings</option><option value="available" data-i18n="availableStatus">Available</option><option value="unavailable" data-i18n="unavailableStatus">Not available</option></select>
+            </label>
+          </div>
+          <div id="listing-list" class="dashboard-list" aria-live="polite"></div>
+          <p class="dashboard-storage-note"><span aria-hidden="true">✳</span><span data-i18n="storageNote">Listings and media are saved on this Django website and shared with visitors.</span></p>
+        </section>
+      </section>
+    </main>
+
+    <footer class="dashboard-footer">
+      <span>© <span id="current-year"></span> OCHUDO LANDS AND ESTATE</span>
+      <a href="{% url 'estate:home' %}"><span data-i18n="backToWebsite">Back to the website</span><span aria-hidden="true">↗</span></a>
+    </footer>
+    <div class="dashboard-toast" id="dashboard-toast" role="status" aria-live="polite"></div>
+    <script src="{% static 'estate/admin-dashboard.js' %}"></script>
+  </body>
+</html>

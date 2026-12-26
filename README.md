@@ -1,0 +1,40 @@
+# OCHUDO LANDS AND ESTATE
+
+The site and protected admin dashboard run with Django. Django stores listings, WhatsApp settings, and uploaded listing media in its database and media directory. Admin sign-in uses Django superusers; no password is stored in the frontend.
+
+## Local setup
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Choose a username and email for the superuser when prompted. Enter the password at Django's terminal prompt; do not put it in a source file.
+
+Open the public site at `http://127.0.0.1:8000/` and the admin dashboard at `http://127.0.0.1:8000/admin4111/`. Django's built-in model admin is also available at `/django-admin/`.
+
+In the dashboard's WhatsApp settings panel, enter the contact number with its country code using 7–15 digits, then save it. Save a different number any time to replace it; leave the field blank and save to clear it.
+
+## Production
+
+Set a unique `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=false`, and set `DJANGO_ALLOWED_HOSTS` to the deployed hostnames. Configure production database, persistent media storage, HTTPS, and static file serving before deployment. Do not use Django's development server in production.
+
+## Website imagery
+
+The land and home photographs are sourced from Unsplash and bundled locally in `static/estate/images/`:
+
+- [Farmland landscape](https://images.unsplash.com/photo-1500382017468-9049fed747ef)
+- [Vast meadow and forest landscape](https://unsplash.com/photos/mountain-covered-with-green-leafed-trees-YhZt03_OJKs) by [Kseniia Rastvorova](https://unsplash.com/@hixenia)
+- [Pine forest](https://unsplash.com/photos/pine-trees-nTRDnDdDYk8) by [Matt Artz](https://unsplash.com/@mattartz)
+- [Ground being prepared with a bulldozer](https://unsplash.com/photos/bulldozer-working-on-a-dirt-construction-site-1aAV98wetYY) by [Siborey Sean](https://unsplash.com/@siborey)
+- [Building foundation](https://unsplash.com/photos/aerial-view-of-gray-concrete-building-rsGd-rXFGkM) by [Scott Blake](https://unsplash.com/@sunburned_surveyor)
+- [Completed residential home](https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde)
+- [Modern house](https://images.unsplash.com/photo-1600596542815-ffad4c1539a9)
+- [Investment opportunity home](https://images.unsplash.com/photo-1600585154340-be6161a56a0c)
+- [Partnership opportunity interior](https://images.unsplash.com/photo-1600607687920-4e2a09cf159d)
+
+They are used under the [Unsplash License](https://unsplash.com/license).

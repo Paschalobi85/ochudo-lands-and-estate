@@ -1,0 +1,206 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17231d">
+    <meta name="description" content="Browse land for sale from Ochudo Lands and Estate. Compare locations, plot details, photos, and videos, and contact us to confirm availability.">
+    <title>Land for Sale | Ochudo Lands and Estate</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'estate/ochudo-mark.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'estate/styles.css' %}">
+  </head>
+  <body>
+    <div class="page-background" aria-hidden="true">
+      <img class="page-background-image is-active" src="{% static 'estate/images/forest-stage.jpg' %}" alt="" fetchpriority="high">
+      <img class="page-background-image" src="{% static 'estate/images/prepared-land-stage.jpg' %}" alt="">
+      <img class="page-background-image" src="{% static 'estate/images/foundation-stage.jpg' %}" alt="">
+      <img class="page-background-image" src="{% static 'estate/images/ochudo-residence.jpg' %}" alt="">
+    </div>
+    <div class="background-controls" id="background-controls" role="group" aria-label="Background slideshow" data-i18n-aria-label="backgroundControlsLabel" hidden>
+      <button class="background-control" id="background-previous" type="button" aria-label="Previous background" data-i18n-aria-label="backgroundPrevious">‹</button>
+      <span class="background-stage-label" id="background-stage-label" data-i18n="backgroundForest">Forest</span>
+      <button class="background-control" id="background-toggle" type="button" aria-label="Pause background slideshow" data-i18n-aria-label="backgroundPause">Ⅱ</button>
+      <button class="background-control" id="background-next" type="button" aria-label="Next background" data-i18n-aria-label="backgroundNext">›</button>
+    </div>
+    <header class="site-header">
+      <a class="brand" href="#lands" aria-label="Ochudo Lands and Estate land listings">
+        <span class="brand-mark" aria-hidden="true"><img src="{% static 'estate/ochudo-mark.svg' %}" alt=""></span>
+        <span class="brand-name">OCHUDO <span>LANDS AND ESTATE</span></span>
+      </a>
+      <button class="menu-toggle icon-button" type="button" aria-label="Open navigation" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#lands" data-i18n="navLands">Our lands</a>
+        <a href="#about" data-i18n="navAbout">About us</a>
+        <a href="#opportunities" data-i18n="navOpportunities">Opportunities</a>
+        <a href="#contact" data-i18n="navContact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <label class="language-select">
+          <span class="visually-hidden" data-i18n="languageLabel">Language</span>
+          <select id="language-select" aria-label="Language">
+            <option value="en">EN</option>
+            <option value="fr">FR</option>
+          </select>
+        </label>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>
+        </button>
+        <a class="button button-small button-dark header-cta" href="#lands" data-i18n="explore">Explore land</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="lands-section section-shell section-pad" id="lands">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="landsEyebrow">LANDS CURRENTLY FOR SALE</span></p>
+            <h1 data-i18n="landsTitle">Find land <em>for sale.</em></h1>
+          </div>
+          <p class="section-intro" data-i18n="landsIntro">Browse posted land listings, compare locations, plot details, photos, and videos, and contact us to confirm availability.</p>
+        </div>
+        <div class="listing-toolbar">
+          <p class="listing-summary" aria-live="polite"><span id="listing-count">0</span> <span id="listing-count-label" data-i18n="resultsLabel">listings</span><span class="count-divider" aria-hidden="true">·</span><span id="available-count">0</span> <span id="available-label" data-i18n="availableParcels">available</span></p>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+            <input id="land-search" type="search" data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="searchPlaceholder" placeholder="Search by name or location">
+          </label>
+        </div>
+        <div class="listing-controls">
+          <div class="listing-tabs" role="group" data-i18n-aria-label="filterGroupLabel">
+            <button class="listing-tab" type="button" data-listing-filter="available" aria-pressed="true"><span data-i18n="filterAvailable">Available</span></button>
+            <button class="listing-tab" type="button" data-listing-filter="all" aria-pressed="false"><span data-i18n="filterAll">All land</span></button>
+            <button class="listing-tab shortlist-tab" type="button" data-listing-filter="saved" aria-pressed="false"><span data-i18n="filterSaved">Shortlist</span><span class="shortlist-count" id="shortlist-count">0</span></button>
+          </div>
+          <div class="listing-selects">
+            <label class="listing-select"><span class="visually-hidden" data-i18n="locationFilterLabel">Filter by location</span><select id="location-filter"><option value="" data-i18n="allLocations">All locations</option></select></label>
+            <label class="listing-select"><span class="visually-hidden" data-i18n="sortLabel">Sort listings</span><select id="listing-sort"><option value="newest" data-i18n="sortNewest">Newest first</option><option value="name" data-i18n="sortName">Name A–Z</option><option value="location" data-i18n="sortLocation">Location A–Z</option></select></label>
+            <button class="clear-filters" id="clear-filters" type="button" data-i18n="clearFilters" hidden>Clear filters</button>
+          </div>
+        </div>
+        <div class="land-grid" id="land-grid" aria-live="polite"></div>
+        <p class="inventory-footnote"><span>✳</span><span data-i18n="inventoryNote">Availability can change. Contact us to confirm current details.</span></p>
+      </section>
+
+      <section class="hero section-shell" id="home">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="heroEyebrow">LAND WITH A FUTURE</span></p>
+          <h2 class="hero-title" data-i18n="heroTitle">A place to grow.<br><em>A future to own.</em></h2>
+          <p class="hero-description" data-i18n="heroDescription">Find land opportunities with a team that puts clarity, integrity, and your next chapter first.</p>
+          <div class="hero-actions">
+            <a class="button button-dark" href="#lands"><span data-i18n="discoverLands">Discover our lands</span><span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#about"><span data-i18n="ourPromise">Our promise</span><span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-note">
+            <span class="note-icon" aria-hidden="true">✳</span>
+            <span data-i18n="heroNote">Thoughtful land. Straightforward conversations.</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img src="{% static 'estate/images/ochudo-land.jpg' %}" alt="Open green farmland beneath a soft evening sky" loading="lazy">
+          <div class="image-caption"><span class="caption-dot"></span><span data-i18n="heroImageCaption">ROOM TO PUT DOWN ROOTS</span></div>
+          <div class="hero-stamp" aria-label="Grounded in trust"><span>GROUNDED<br>IN TRUST</span><span class="stamp-star">✳</span></div>
+          <div class="hero-image-index">01 <span></span> 01</div>
+        </div>
+        <div class="hero-side-label" data-i18n="heroSideLabel">LAND. LIFE. LEGACY.</div>
+      </section>
+
+      <section class="trust-strip" aria-label="Our values">
+        <div><span class="strip-symbol">✳</span><span data-i18n="valueClarity">Clear information</span></div>
+        <span class="strip-separator" aria-hidden="true">/</span>
+        <div><span class="strip-symbol">✳</span><span data-i18n="valueIntegrity">Integrity in every step</span></div>
+        <span class="strip-separator" aria-hidden="true">/</span>
+        <div><span class="strip-symbol">✳</span><span data-i18n="valueGuidance">People-first guidance</span></div>
+      </section>
+
+      <section class="about-section" id="about">
+        <div class="about-image">
+          <img src="{% static 'estate/images/ochudo-residence.jpg' %}" alt="Modern detached home with a landscaped front garden" loading="lazy">
+          <div class="about-image-note"><span data-i18n="aboutImageNote">LAND IS MORE THAN A PLACE.</span><br><em data-i18n="aboutImageSubnote">It's a promise to the future.</em></div>
+        </div>
+        <div class="about-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="aboutEyebrow">THE OCHUDO DIFFERENCE</span></p>
+          <h2 data-i18n="aboutTitle">Trust is the ground<br>we <em>build on.</em></h2>
+          <p data-i18n="aboutBody">Land is one of life's most meaningful decisions. We meet that responsibility with honesty, clear communication, and care at every step. No blurred details. No promises we can't stand behind.</p>
+          <p data-i18n="aboutBodyTwo">From your first question to the final handover, our focus is dependable delivery and a process you can understand. Your confidence matters as much as the land itself.</p>
+          <a class="text-link about-link" href="#contact"><span data-i18n="meetTheTeam">Let's have a conversation</span><span aria-hidden="true">↗</span></a>
+          <div class="about-values">
+            <div><span class="value-number">01</span><span data-i18n="integrity">Integrity, always</span></div>
+            <div><span class="value-number">02</span><span data-i18n="delivery">Delivery you can count on</span></div>
+            <div><span class="value-number">03</span><span data-i18n="people">People before paperwork</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="opportunities-section section-shell section-pad" id="opportunities">
+        <div class="opportunity-heading">
+          <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="opportunitiesEyebrow">MORE THAN A PURCHASE</span></p>
+          <h2 data-i18n="opportunitiesTitle">Let's make room<br>for <em>what's next.</em></h2>
+          <p data-i18n="opportunitiesIntro">Interested in a land investment or building something together? Tell us what you have in mind.</p>
+        </div>
+        <div class="opportunity-cards">
+          <article class="opportunity-card investment-card">
+            <img class="opportunity-card-image" src="{% static 'estate/images/opportunity-investment.jpg' %}" alt="Illustrative modern home exterior framed by mature trees" loading="lazy">
+            <div class="opportunity-card-content">
+              <div class="opportunity-icon" aria-hidden="true">↗</div>
+              <span class="opportunity-index">01 / <span data-i18n="opportunityLabel">OPPORTUNITY</span></span>
+              <h3 data-i18n="investmentTitle">Invest with intention.</h3>
+              <p data-i18n="investmentBody">Explore land investment enquiries with a team ready to share clear information and talk through the details.</p>
+              <a class="text-link whatsapp-action" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true" data-topic="investment"><span data-i18n="discussInvestment">Discuss investment</span><span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+          <article class="opportunity-card partnership-card">
+            <img class="opportunity-card-image" src="{% static 'estate/images/opportunity-partnership.jpg' %}" alt="Illustrative bright open-plan interior in a modern home" loading="lazy">
+            <div class="opportunity-card-content">
+              <div class="opportunity-icon" aria-hidden="true">✳</div>
+              <span class="opportunity-index">02 / <span data-i18n="opportunityLabel">OPPORTUNITY</span></span>
+              <h3 data-i18n="partnershipTitle">Better, together.</h3>
+              <p data-i18n="partnershipBody">Have a partnership idea? We welcome thoughtful proposals from people who share our commitment to integrity.</p>
+              <a class="text-link whatsapp-action" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true" data-topic="partnership"><span data-i18n="explorePartnership">Explore partnership</span><span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="contact-banner section-shell" id="contact">
+        <div class="contact-orbit" aria-hidden="true">✳</div>
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="contactEyebrow">YOUR NEXT STEP STARTS HERE</span></p>
+          <h2 data-i18n="contactTitle">Have a question?<br><em>We're easy to reach.</em></h2>
+        </div>
+        <div class="contact-action">
+          <p data-i18n="contactIntro">Tell us what you're looking for. A real conversation is a good place to start.</p>
+          <p class="contact-whatsapp-number" id="contact-whatsapp-number" hidden><span data-i18n="whatsappContactLabel">WhatsApp number:</span> <a class="whatsapp-action" id="contact-whatsapp-number-link" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true" data-topic="general"></a></p>
+          <a class="button button-light whatsapp-action" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true" data-topic="general"><span data-i18n="talkOnWhatsapp">Talk to us on WhatsApp</span><span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand footer-brand" href="#lands">
+        <span class="brand-mark" aria-hidden="true"><img src="{% static 'estate/ochudo-mark.svg' %}" alt=""></span>
+        <span class="brand-name">OCHUDO <span>LANDS AND ESTATE</span></span>
+      </a>
+      <p data-i18n="footerNote">A good foundation for what comes next.</p>
+      <div class="footer-bottom">
+        <span>© <span id="current-year"></span> OCHUDO LANDS AND ESTATE</span>
+        <span data-i18n="footerMade">Grounded in trust. Guided by integrity.</span>
+        <a class="admin-open" href="{% url 'estate:admin-dashboard' %}" data-i18n="adminAccess">admin4111</a>
+      </div>
+    </footer>
+
+    <dialog class="property-dialog" id="property-dialog" aria-labelledby="property-title">
+      <button class="dialog-close icon-button" type="button" aria-label="Close details">×</button>
+      <div id="property-detail"></div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="{% static 'estate/app.js' %}"></script>
+  </body>
+</html>
