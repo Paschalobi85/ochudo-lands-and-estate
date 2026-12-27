@@ -22,7 +22,7 @@ const dashboardTranslations = {
     inventoryTitle: "Land <em>listings.</em>", records: "records",
     searchListings: "Search listings", filterStatus: "Filter by status", allStatus: "All listings",
     availableStatus: "Available", unavailableStatus: "Not available",
-    storageNote: "Listings and media are saved on this Django website and shared with visitors.",
+    storageNote: "Production media uploads require Cloudinary credentials in Render. Missing files must be uploaded again.",
     emptyTitle: "No listings yet", emptyBody: "Add your first parcel using the listing editor.",
     noMatchesTitle: "No matching listings", noMatchesBody: "Try a different search or status filter.",
     available: "Available", notAvailable: "Not available", edit: "Edit",
@@ -34,6 +34,7 @@ const dashboardTranslations = {
     invalidNumber: "Enter 7–15 digits, including the country code.",
     mediaCount: "media files", mediaNone: "No photos or videos yet",
     mediaSaved: "Existing media stays; newly selected files are added.",
+    mediaUnavailable: "unavailable — select again to restore",
     savedNumber: "WhatsApp number saved.", storageError: "The change could not be saved. Check your connection.",
     backToWebsite: "Back to the website", countSingular: "listing", countPlural: "listings",
     defaultPlaceholderName: "e.g. Greenview Estate", defaultPlaceholderLocation: "City, region",
@@ -64,7 +65,7 @@ const dashboardTranslations = {
     inventoryTitle: "Annonces de <em>terrains.</em>", records: "annonces",
     searchListings: "Rechercher des annonces", filterStatus: "Filtrer par statut", allStatus: "Toutes les annonces",
     availableStatus: "Disponibles", unavailableStatus: "Indisponibles",
-    storageNote: "Les annonces et médias sont enregistrés sur ce site Django et partagés avec les visiteurs.",
+    storageNote: "Les médias en production nécessitent les identifiants Cloudinary dans Render. Les fichiers manquants doivent être téléversés à nouveau.",
     emptyTitle: "Aucune annonce", emptyBody: "Ajoutez votre première parcelle avec l'éditeur d'annonce.",
     noMatchesTitle: "Aucune annonce correspondante", noMatchesBody: "Modifiez votre recherche ou le filtre de statut.",
     available: "Disponible", notAvailable: "Indisponible", edit: "Modifier",
@@ -76,6 +77,7 @@ const dashboardTranslations = {
     invalidNumber: "Saisissez 7 à 15 chiffres, indicatif compris.",
     mediaCount: "fichiers média", mediaNone: "Aucune photo ou vidéo",
     mediaSaved: "Les médias actuels sont conservés et les nouveaux fichiers sont ajoutés.",
+    mediaUnavailable: "indisponible — à sélectionner à nouveau",
     savedNumber: "Numéro WhatsApp enregistré.", storageError: "Impossible d'enregistrer la modification.",
     backToWebsite: "Retour au site", countSingular: "annonce", countPlural: "annonces",
     defaultPlaceholderName: "ex. Domaine Greenview", defaultPlaceholderLocation: "Ville, région",
@@ -180,7 +182,8 @@ function updateStats(visible) {
 }
 
 function renderListingRow(listing) {
-  const files = listing.media;
+  const files = listing.media.filter(file => file.available !== false && file.url);
+  const missingCount = listing.media.length - files.length;
   const photo = files.find(file => file.type?.startsWith("image/"));
   const statusText = listing.available ? text("available") : text("notAvailable");
   const statusClass = listing.available ? "" : " unavailable";
@@ -192,7 +195,7 @@ function renderListingRow(listing) {
     <div class="dashboard-list-info">
       <div class="dashboard-list-top"><h3 title="${escapeAttribute(listing.name)}">${escapeHtml(listing.name)}</h3><span class="status-pill${statusClass}">${statusText}</span></div>
       <p class="dashboard-list-location">${escapeHtml(listing.location)}</p>
-      <div class="dashboard-list-facts"><span>${escapeHtml(listing.size)}</span><strong>${escapeHtml(listing.price)}</strong>${files.length ? `<span>${files.length} ${text("mediaCount")}</span>` : ""}</div>
+      <div class="dashboard-list-facts"><span>${escapeHtml(listing.size)}</span><strong>${escapeHtml(listing.price)}</strong>${files.length ? `<span>${files.length} ${text("mediaCount")}</span>` : ""}${missingCount ? `<span>${missingCount} ${text("mediaUnavailable")}</span>` : ""}</div>
     </div>
     <div class="dashboard-list-actions">
       ${mapAction}
@@ -224,9 +227,13 @@ function updateFormMode() {
   const current = editing ? listings.find(item => item.id === editingId) : null;
   $("#current-media").hidden = !editing;
   if (editing) {
-    $("#current-media").textContent = current?.media.length
-      ? `${current.media.length} ${text("mediaCount")} · ${text("mediaSaved")}`
-      : text("mediaNone");
+    const availableCount = current?.media.filter(file => file.available !== false && file.url).length || 0;
+    const missingCount = (current?.media.length || 0) - availableCount;
+    $("#current-media").textContent = [
+      availableCount ? `${availableCount} ${text("mediaCount")} · ${text("mediaSaved")}` : "",
+      missingCount ? `${missingCount} ${text("mediaUnavailable")}` : "",
+      !availableCount && !missingCount ? text("mediaNone") : ""
+    ].filter(Boolean).join(" · ");
   }
 }
 

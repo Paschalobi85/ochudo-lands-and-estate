@@ -165,9 +165,11 @@ function apiUrl(path) {
   return new URL(path, apiBaseUrl || window.location.origin).href;
 }
 
-async function readMedia(id) {
+function readMedia(id) {
   const listing = listings.find(item => String(item.id) === String(id));
-  return Array.isArray(listing?.media) ? listing.media : [];
+  return Array.isArray(listing?.media)
+    ? listing.media.filter(media => media.available !== false && media.url)
+    : [];
 }
 
 function t(key) {
@@ -420,6 +422,7 @@ function buildWhatsAppUrl(topic, id) {
   const topicText = topic === "investment" ? t("investmentTopic")
     : topic === "partnership" ? t("partnershipTopic")
       : topic === "land" ? t("inquiryDetails") : t("generalTopic");
+  const media = listing ? readMedia(listing.id) : [];
   const listingDetails = listing
     ? [
       `${t("detailLabel")}: ${listing.name}`,
@@ -428,8 +431,8 @@ function buildWhatsAppUrl(topic, id) {
       `${t("priceDetail")}: ${listing.price}`,
       `${t("descriptionDetail")}: ${listing.description}`,
       `${t("availabilityDetail")}: ${t(listing.available ? "available" : "sold")}`,
-      `${t("listingMediaLabel")}:\n${listing.media.length
-        ? listing.media.map((media, index) => `${t(media.type?.startsWith("video/") ? "video" : "photo")} ${index + 1}: ${new URL(media.url, window.location.origin).href}`).join("\n")
+      `${t("listingMediaLabel")}:\n${media.length
+        ? media.map((media, index) => `${t(media.type?.startsWith("video/") ? "video" : "photo")} ${index + 1}: ${media.url}`).join("\n")
         : t("listingMediaNone")}`
     ].join("\n")
     : "";
@@ -471,7 +474,10 @@ async function initializeListings() {
       id: String(listing.id),
       createdAt: new Date(listing.createdAt).getTime(),
       media: Array.isArray(listing.media)
-        ? listing.media.map(media => ({ ...media, url: new URL(media.url, apiBaseUrl || window.location.origin).href }))
+        ? listing.media.map(media => ({
+          ...media,
+          url: media.url ? new URL(media.url, apiBaseUrl || window.location.origin).href : ""
+        }))
         : []
     }));
     remoteWhatsappNumber = result.whatsappNumber || "";

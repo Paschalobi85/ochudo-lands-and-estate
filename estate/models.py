@@ -6,6 +6,8 @@ from django.db import models
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 
+from .storage import listing_media_storage
+
 
 def land_media_path(instance, filename):
     extension = Path(filename).suffix.lower()
@@ -46,8 +48,8 @@ class ListingMedia(models.Model):
 
 @receiver(post_delete, sender=ListingMedia)
 def delete_listing_file(sender, instance, **kwargs):
-    if instance.file:
-        instance.file.delete(save=False)
+    if instance.file.name:
+        listing_media_storage(instance.media_type).delete(instance.file.name)
 
 
 class SiteSettings(models.Model):

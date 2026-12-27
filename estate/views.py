@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from functools import wraps
 
@@ -11,8 +12,10 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from django.views.static import serve
 
 from .models import LandListing, ListingMedia, SiteSettings
+from .storage import listing_media_storage
 
 
+logger = logging.getLogger(__name__)
 ALLOWED_MEDIA_TYPES = {
     "image/jpeg",
     "image/png",
@@ -55,11 +58,25 @@ def superuser_api(view):
 
 
 def serialize_media(media):
+    storage = listing_media_storage(media.media_type)
+    try:
+        size = storage.size(media.file.name) if media.file.name else None
+    except FileNotFoundError:
+        size = None
+    available = size is not None
+    if not available:
+        logger.warning(
+            "Listing media file is missing (listing=%s, media=%s, name=%s).",
+            media.listing_id,
+            media.pk,
+            media.file.name,
+        )
     return {
-        "url": media.file.url,
+        "url": storage.url(media.file.name) if available else "",
         "type": media.media_type,
         "name": media.original_name,
-        "size": media.file.size,
+        "size": size if available else 0,
+        "available": available,
     }
 
 
@@ -134,12 +151,15 @@ def save_media_files(listing, files):
     if not files:
         return
     for file in files:
-        ListingMedia.objects.create(
+        media = ListingMedia(
             listing=listing,
-            file=file,
             media_type=file.content_type,
             original_name=file.name[:255],
         )
+        storage = listing_media_storage(media.media_type)
+        upload_name = media._meta.get_field("file").generate_filename(media, file.name)
+        media.file.name = storage.save(upload_name, file)
+        media.save()
 
 
 def save_listing(request, listing=None):
@@ -150,6 +170,11 @@ def save_listing(request, listing=None):
     media_error = validate_media(files)
     if media_error:
         return JsonResponse({"error": media_error}, status=400)
+    if files and not settings.DEBUG and not settings.CLOUDINARY_STORAGE_CONFIGURED:
+        return JsonResponse(
+            {"error": "Configure Cloudinary storage in Render before uploading media."},
+            status=503,
+        )
 
     if listing is None:
         listing = LandListing.objects.create(**fields)

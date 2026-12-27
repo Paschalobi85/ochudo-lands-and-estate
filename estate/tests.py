@@ -170,7 +170,7 @@ class AdminAccessTests(TestCase):
 
     def test_uploaded_media_is_removed_with_listing(self):
         with TemporaryDirectory() as media_root:
-            with override_settings(MEDIA_ROOT=media_root):
+            with override_settings(MEDIA_ROOT=media_root, DEBUG=True):
                 self.client.force_login(self.admin)
                 response = self.client.post(reverse("estate:admin-listings"), {
                     "name": "Media parcel",
@@ -203,9 +203,70 @@ class AdminAccessTests(TestCase):
                 )
                 self.assertFalse(ListingMedia.objects.filter(listing_id=listing_id).exists())
 
-    def test_listing_accepts_multiple_media_and_appends_media_on_edit(self):
+    def test_missing_uploaded_media_does_not_break_public_data(self):
         with TemporaryDirectory() as media_root:
             with override_settings(MEDIA_ROOT=media_root):
+                listing = LandListing.objects.create(
+                    name="Media parcel",
+                    location="Accra",
+                    size="500 sqm",
+                    price="Contact us",
+                    description="Land with missing photos.",
+                )
+                ListingMedia.objects.create(
+                    listing=listing,
+                    file="listings/missing/plot.png",
+                    media_type="image/png",
+                    original_name="plot.png",
+                )
+
+                response = self.client.get(reverse("estate:public-data"))
+
+        self.assertEqual(response.status_code, 200)
+        media = response.json()["listings"][0]["media"][0]
+        self.assertFalse(media["available"])
+        self.assertEqual(media["url"], "")
+        self.assertEqual(media["size"], 0)
+
+    def test_production_media_upload_requires_cloudinary_configuration(self):
+        self.client.force_login(self.admin)
+        with override_settings(DEBUG=False, CLOUDINARY_STORAGE_CONFIGURED=False):
+            response = self.client.post(reverse("estate:admin-listings"), {
+                "name": "Media parcel",
+                "location": "Accra",
+                "size": "500 sqm",
+                "price": "Contact us",
+                "description": "Land with photos.",
+                "media": SimpleUploadedFile(
+                    "plot.png",
+                    b"test-image-content",
+                    content_type="image/png",
+                ),
+            })
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("Configure Cloudinary", response.json()["error"])
+        self.assertFalse(LandListing.objects.exists())
+
+    def test_cloudinary_storage_selects_video_storage(self):
+        from .storage import listing_media_storage
+
+        with (
+            override_settings(CLOUDINARY_STORAGE_CONFIGURED=True),
+            override_settings(CLOUDINARY_STORAGE={
+                "CLOUD_NAME": "test",
+                "API_KEY": "test",
+                "API_SECRET": "test",
+            }),
+            patch("cloudinary_storage.storage.MediaCloudinaryStorage") as image_storage,
+            patch("cloudinary_storage.storage.VideoMediaCloudinaryStorage") as video_storage,
+        ):
+            self.assertIs(listing_media_storage("image/jpeg"), image_storage.return_value)
+            self.assertIs(listing_media_storage("video/mp4"), video_storage.return_value)
+
+    def test_listing_accepts_multiple_media_and_appends_media_on_edit(self):
+        with TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root, DEBUG=True):
                 self.client.force_login(self.admin)
                 listing_data = {
                     "name": "Media parcel",

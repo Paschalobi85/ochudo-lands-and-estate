@@ -15,6 +15,33 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("Set DJANGO_SECRET_KEY when DEBUG is disabled.")
     SECRET_KEY = get_random_secret_key()
 
+CLOUDINARY_ENV_VARS = (
+    "CLOUDINARY_CLOUD_NAME",
+    "CLOUDINARY_API_KEY",
+    "CLOUDINARY_API_SECRET",
+)
+cloudinary_credentials = {
+    name: os.environ.get(name, "").strip()
+    for name in CLOUDINARY_ENV_VARS
+}
+if any(cloudinary_credentials.values()) and not all(cloudinary_credentials.values()):
+    raise ImproperlyConfigured(
+        "Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET together."
+    )
+CLOUDINARY_STORAGE_CONFIGURED = all(cloudinary_credentials.values())
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": None,
+    "API_KEY": None,
+    "API_SECRET": None,
+    "SECURE": True,
+}
+if CLOUDINARY_STORAGE_CONFIGURED:
+    CLOUDINARY_STORAGE.update({
+        "CLOUD_NAME": cloudinary_credentials["CLOUDINARY_CLOUD_NAME"],
+        "API_KEY": cloudinary_credentials["CLOUDINARY_API_KEY"],
+        "API_SECRET": cloudinary_credentials["CLOUDINARY_API_SECRET"],
+    })
+
 
 def hostname(value):
     return value.strip().removeprefix("https://").removeprefix("http://").split("/", 1)[0]
@@ -60,6 +87,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "whitenoise.runserver_nostatic",
     "django.contrib.staticfiles",
+    "cloudinary_storage",
+    "cloudinary",
     "corsheaders",
     "estate.apps.EstateConfig",
 ]
