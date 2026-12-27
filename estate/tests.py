@@ -248,8 +248,35 @@ class AdminAccessTests(TestCase):
         self.assertIn("Configure Cloudinary", response.json()["error"])
         self.assertFalse(LandListing.objects.exists())
 
+    def test_cloudinary_upload_error_returns_json_instead_of_server_error(self):
+        from cloudinary.exceptions import Error as CloudinaryError
+
+        self.client.force_login(self.admin)
+        with (
+            override_settings(DEBUG=False, CLOUDINARY_STORAGE_CONFIGURED=True),
+            patch(
+                "estate.views.save_media_files",
+                side_effect=CloudinaryError("provider rejected the upload"),
+            ),
+        ):
+            response = self.client.post(reverse("estate:admin-listings"), {
+                "name": "Media parcel",
+                "location": "Accra",
+                "size": "500 sqm",
+                "price": "Contact us",
+                "description": "Land with video.",
+                "media": SimpleUploadedFile(
+                    "walkthrough.mp4",
+                    b"video-content",
+                    content_type="video/mp4",
+                ),
+            })
+
+        self.assertEqual(response.status_code, 502)
+        self.assertIn("could not be uploaded", response.json()["error"])
+
     def test_cloudinary_storage_selects_video_storage(self):
-        from .storage import listing_media_storage
+        from .storage import ChunkedVideoMediaCloudinaryStorage, listing_media_storage
 
         with (
             override_settings(CLOUDINARY_STORAGE_CONFIGURED=True),
@@ -258,11 +285,56 @@ class AdminAccessTests(TestCase):
                 "API_KEY": "test",
                 "API_SECRET": "test",
             }),
-            patch("cloudinary_storage.storage.MediaCloudinaryStorage") as image_storage,
-            patch("cloudinary_storage.storage.VideoMediaCloudinaryStorage") as video_storage,
+            patch("estate.storage.MediaCloudinaryStorage") as image_storage,
         ):
             self.assertIs(listing_media_storage("image/jpeg"), image_storage.return_value)
-            self.assertIs(listing_media_storage("video/mp4"), video_storage.return_value)
+            self.assertIsInstance(listing_media_storage("video/mp4"), ChunkedVideoMediaCloudinaryStorage)
+
+    def test_video_cloudinary_storage_uses_chunked_upload(self):
+        from .storage import ChunkedVideoMediaCloudinaryStorage
+
+        with patch(
+            "estate.storage.uploader.upload_large",
+            return_value={"public_id": "media/listings/7/walkthrough"},
+        ) as upload:
+            storage = ChunkedVideoMediaCloudinaryStorage()
+            stored_name = storage.save(
+                "listings/7/walkthrough.mp4",
+                SimpleUploadedFile("walkthrough.mp4", b"video-data", content_type="video/mp4"),
+            )
+
+        self.assertEqual(stored_name, "media/listings/7/walkthrough")
+        self.assertEqual(upload.call_args.kwargs["resource_type"], "video")
+        self.assertEqual(upload.call_args.kwargs["folder"], "media/listings/7")
+
+    def test_cloudinary_media_serialization_does_not_make_remote_size_requests(self):
+        from .views import serialize_media
+
+        listing = LandListing.objects.create(
+            name="Video parcel",
+            location="Accra",
+            size="500 sqm",
+            price="Contact us",
+            description="Land with a video.",
+        )
+        media = ListingMedia(
+            listing=listing,
+            file="media/listings/1/walkthrough",
+            media_type="video/mp4",
+            original_name="walkthrough.mp4",
+        )
+        with (
+            override_settings(CLOUDINARY_STORAGE_CONFIGURED=True),
+            patch("estate.views.listing_media_storage") as storage_factory,
+        ):
+            storage_factory.return_value.url.return_value = (
+                "https://res.cloudinary.com/test/video/upload/media/listings/1/walkthrough.mp4"
+            )
+            result = serialize_media(media)
+
+        self.assertTrue(result["available"])
+        self.assertEqual(result["size"], 0)
+        storage_factory.return_value.size.assert_not_called()
 
     def test_listing_accepts_multiple_media_and_appends_media_on_edit(self):
         with TemporaryDirectory() as media_root:

@@ -3,6 +3,7 @@ import logging
 import re
 from functools import wraps
 
+from cloudinary.exceptions import Error as CloudinaryError
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden, JsonResponse
@@ -10,6 +11,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from django.views.static import serve
+from requests.exceptions import RequestException
 
 from .models import LandListing, ListingMedia, SiteSettings
 from .storage import listing_media_storage
@@ -59,11 +61,16 @@ def superuser_api(view):
 
 def serialize_media(media):
     storage = listing_media_storage(media.media_type)
-    try:
-        size = storage.size(media.file.name) if media.file.name else None
-    except FileNotFoundError:
-        size = None
-    available = size is not None
+    if settings.CLOUDINARY_STORAGE_CONFIGURED:
+        cloudinary_prefix = f"{settings.MEDIA_URL.strip('/')}/"
+        available = media.file.name.startswith(cloudinary_prefix)
+        size = 0
+    else:
+        try:
+            size = storage.size(media.file.name) if media.file.name else None
+        except FileNotFoundError:
+            size = None
+        available = size is not None
     if not available:
         logger.warning(
             "Listing media file is missing (listing=%s, media=%s, name=%s).",
@@ -183,7 +190,14 @@ def save_listing(request, listing=None):
             setattr(listing, key, value)
         listing.save()
 
-    save_media_files(listing, files)
+    try:
+        save_media_files(listing, files)
+    except (CloudinaryError, RequestException):
+        logger.exception("Could not upload listing media (listing=%s).", listing.pk)
+        return JsonResponse(
+            {"error": "The video or image could not be uploaded. Check its format and try again."},
+            status=502,
+        )
     return JsonResponse({"listing": serialize_listing(listing)})
 
 
