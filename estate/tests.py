@@ -30,7 +30,10 @@ class AdminAccessTests(TestCase):
         self.assertIn("next=/admin4111/", response["Location"])
 
     def test_superuser_dashboard_and_public_home_render(self):
-        self.assertEqual(self.client.get(reverse("estate:home")).status_code, 200)
+        response = self.client.get(reverse("estate:home"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "ochudolandandestates@gmail.com")
+        self.assertContains(response, "No 09 Okotomi Road.")
         self.client.force_login(self.admin)
         response = self.client.get(reverse("estate:admin-dashboard"))
         self.assertEqual(response.status_code, 200)
@@ -82,6 +85,10 @@ class AdminAccessTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(SiteSettings.objects.get(pk=1).whatsapp_number, "")
+
+    def test_public_data_starts_with_updated_whatsapp_number(self):
+        response = self.client.get(reverse("estate:public-data"))
+        self.assertEqual(response.json()["whatsappNumber"], "2347045866425")
 
     def test_superuser_can_create_update_status_and_delete_listing(self):
         self.client.force_login(self.admin)

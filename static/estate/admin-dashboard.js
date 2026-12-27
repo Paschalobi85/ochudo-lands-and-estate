@@ -155,7 +155,7 @@ function showToast(message) {
 }
 
 function mapListing(row) {
-  return { ...row, createdAt: new Date(row.createdAt).getTime(), media: Array.isArray(row.media) ? row.media : [] };
+  return { ...row, id: String(row.id), createdAt: new Date(row.createdAt).getTime(), media: Array.isArray(row.media) ? row.media : [] };
 }
 
 function getVisibleListings() {

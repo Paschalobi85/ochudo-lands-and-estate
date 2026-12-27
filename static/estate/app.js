@@ -40,6 +40,7 @@ const translations = {
     explorePartnership: "Explore partnership", contactEyebrow: "YOUR NEXT STEP STARTS HERE",
     contactTitle: "Have a question?<br><em>We're easy to reach.</em>",
     contactIntro: "Tell us what you're looking for. A real conversation is a good place to start.",
+    addressLabel: "Address:", emailLabel: "Email:",
     talkOnWhatsapp: "Talk to us on WhatsApp", whatsappContactLabel: "WhatsApp number:",
     footerNote: "A good foundation for what comes next.",
     footerMade: "Grounded in trust. Guided by integrity.", adminAccess: "admin4111",
@@ -110,6 +111,7 @@ const translations = {
     explorePartnership: "Explorer un partenariat", contactEyebrow: "VOTRE PROCHAINE ÉTAPE COMMENCE ICI",
     contactTitle: "Une question ?<br><em>Nous sommes à votre écoute.</em>",
     contactIntro: "Dites-nous ce que vous recherchez. Un échange direct est un bon début.",
+    addressLabel: "Adresse :", emailLabel: "E-mail :",
     talkOnWhatsapp: "Écrivez-nous sur WhatsApp", whatsappContactLabel: "Numéro WhatsApp :",
     footerNote: "Une belle base pour la suite.",
     footerMade: "Fondés sur la confiance et guidés par l'intégrité.", adminAccess: "admin4111",
@@ -442,8 +444,8 @@ function updateWhatsAppLinks() {
   const numberLink = $("#contact-whatsapp-number-link");
   if (!contactNumber || !numberLink) return;
   contactNumber.hidden = !hasNumber;
-  numberLink.textContent = hasNumber ? number : "";
-  if (hasNumber) numberLink.setAttribute("aria-label", `${t("whatsappContactLabel")} ${number}`);
+  numberLink.textContent = hasNumber ? `+${number}` : "";
+  if (hasNumber) numberLink.setAttribute("aria-label", `${t("whatsappContactLabel")} +${number}`);
 }
 
 function persistSavedListings() {
@@ -460,6 +462,7 @@ async function initializeListings() {
     if (!Array.isArray(result.listings)) throw new TypeError("The listings response must be an array.");
     listings = result.listings.map(listing => ({
       ...listing,
+      id: String(listing.id),
       createdAt: new Date(listing.createdAt).getTime(),
       media: Array.isArray(listing.media) ? listing.media : []
     }));
@@ -472,7 +475,9 @@ async function initializeListings() {
   try {
     const storedFavorites = JSON.parse(localStorage.getItem("ochudo-saved-listings") || "[]");
     savedListingIds = new Set(Array.isArray(storedFavorites)
-      ? storedFavorites.filter(id => typeof id === "string" && listings.some(listing => listing.id === id))
+      ? storedFavorites
+        .map(id => String(id))
+        .filter(id => listings.some(listing => listing.id === id))
       : []);
   } catch (error) {
     console.error("Could not read saved land shortlist:", error);

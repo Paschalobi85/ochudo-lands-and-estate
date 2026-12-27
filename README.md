@@ -19,6 +19,8 @@ Open the public site at `http://127.0.0.1:8000/` and the admin dashboard at `htt
 
 In the dashboard's WhatsApp settings panel, enter the contact number with its country code using 7–15 digits, then save it. Save a different number any time to replace it; leave the field blank and save to clear it.
 
+The public contact section displays the business email and address. The WhatsApp number is managed in the admin dashboard.
+
 ## Production
 
 Set a unique `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=false`, and set `DJANGO_ALLOWED_HOSTS` to the deployed hostnames. Configure production database, persistent media storage, HTTPS, and static file serving before deployment. Do not use Django's development server in production.

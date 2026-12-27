@@ -51,10 +51,10 @@ img { display: block; max-width: 100%; }
 .lands-section { padding-top: 58px; }
 .site-header { position: sticky; z-index: 20; top: 0; display: flex; align-items: center; justify-content: space-between; min-height: 82px; padding: 0 max(48px, calc((100vw - 1240px) / 2)); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(15px); }
 .brand { display: inline-flex; align-items: center; gap: 11px; flex: 0 0 auto; }
-.brand-mark { display: grid; width: 43px; height: 43px; flex: 0 0 auto; overflow: hidden; place-items: center; border-radius: 13px; box-shadow: 0 5px 14px rgba(24, 55, 42, .18); }
+.brand-mark { display: grid; width: 52px; height: 52px; flex: 0 0 auto; overflow: hidden; place-items: center; border-radius: 15px; box-shadow: 0 5px 14px rgba(24, 55, 42, .18); }
 .brand-mark img { width: 100%; height: 100%; }
-.brand-name { display: flex; flex-direction: column; font-size: 13px; font-weight: 700; line-height: 1.25; letter-spacing: .1em; }
-.brand-name span { margin-top: 4px; color: var(--muted); font-size: 8px; letter-spacing: .19em; }
+.brand-name { display: flex; flex-direction: column; font-size: 19px; font-weight: 700; line-height: 1.25; letter-spacing: .1em; }
+.brand-name span { margin-top: 4px; color: var(--muted); font-size: 9px; letter-spacing: .19em; }
 .main-nav { display: flex; align-items: center; gap: clamp(20px, 3vw, 42px); margin-left: 30px; }
 .main-nav a { color: var(--muted); font-size: 12px; transition: color .2s; }
 .main-nav a:hover, .text-link:hover { color: var(--gold); }
@@ -209,8 +209,11 @@ h2 { margin-bottom: 0; font-size: clamp(36px, 4vw, 54px); line-height: 1.17; let
 .contact-banner .eyebrow { color: #bdc9bc; }
 .contact-banner h2 { font-size: clamp(35px, 4vw, 49px); }
 .contact-banner h2 em { color: #c5d2c3; }
-.contact-action { max-width: 285px; padding-top: 24px; }
+.contact-action { max-width: 340px; padding-top: 24px; }
 .contact-action p { margin-bottom: 18px; color: #bdc9bc; font-size: 11px; line-height: 1.8; }
+.contact-details { display: grid; gap: 8px; margin-bottom: 18px; color: #bdc9bc; font-size: 11px; font-style: normal; line-height: 1.8; }
+.contact-details a { color: #f5f3ec; text-decoration: underline; text-underline-offset: 3px; }
+.contact-details a:hover { color: #c5d2c3; }
 .contact-whatsapp-number { color: #bdc9bc; }
 .contact-whatsapp-number[hidden] { display: none; }
 .contact-whatsapp-number a { color: #f5f3ec; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
@@ -275,8 +278,8 @@ dialog::backdrop { background: rgba(10, 23, 16, .68); backdrop-filter: blur(4px)
   .section-pad { padding-block: 74px; }
   .site-header { min-height: 68px; padding-inline: 19px; }
   .brand { gap: 8px; }
-  .brand-mark { width: 35px; height: 35px; border-radius: 11px; }
-  .brand-name { font-size: 11px; }
+  .brand-mark { width: 40px; height: 40px; border-radius: 12px; }
+  .brand-name { font-size: 15px; }
   .brand-name span { font-size: 7px; }
   .menu-toggle { display: grid; order: 3; width: 34px; height: 34px; }
   .menu-toggle svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; }
