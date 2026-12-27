@@ -2,11 +2,13 @@ import json
 import re
 from functools import wraps
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.views.static import serve
 
 from .models import LandListing, ListingMedia, SiteSettings
 
@@ -26,6 +28,10 @@ WHATSAPP_PATTERN = re.compile(r"^[0-9]{7,15}$")
 
 def home(request):
     return render(request, "estate/index.html")
+
+
+def serve_media(request, path):
+    return serve(request, path, document_root=settings.MEDIA_ROOT)
 
 
 @ensure_csrf_cookie

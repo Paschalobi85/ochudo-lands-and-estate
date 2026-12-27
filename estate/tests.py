@@ -187,6 +187,14 @@ class AdminAccessTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 listing_id = response.json()["listing"]["id"]
                 self.assertEqual(ListingMedia.objects.filter(listing_id=listing_id).count(), 1)
+                media_url = response.json()["listing"]["media"][0]["url"]
+                with override_settings(DEBUG=False):
+                    media_response = self.client.get(media_url)
+                self.assertEqual(media_response.status_code, 200)
+                self.assertEqual(
+                    b"".join(media_response.streaming_content),
+                    b"test-image-content",
+                )
                 self.assertEqual(
                     self.client.delete(
                         reverse("estate:admin-listing-delete", args=[listing_id])

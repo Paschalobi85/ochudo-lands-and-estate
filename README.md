@@ -35,7 +35,7 @@ Netlify serves the generated static homepage from `dist/`; the Django API and ad
 
 ### Render preview backend
 
-Create a Render Blueprint from this repository's `render.yaml` to provision the Django API and PostgreSQL database. Render prompts securely for `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD` when creating the Blueprint. The free database expires after 30 days, the web service may spin down, and uploaded listing media is not persistent; use durable paid database and object storage for production.
+Create a Render Blueprint from this repository's `render.yaml` to provision the Django API and PostgreSQL database. Render prompts securely for `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD` when creating the Blueprint. The free preview serves uploads from the backend's local media directory, so media links work while the files remain on that instance. The free database expires after 30 days, the web service may spin down, and uploaded media can be lost on a restart or redeploy; use durable paid database and object storage for production.
 
 ## Website imagery
 

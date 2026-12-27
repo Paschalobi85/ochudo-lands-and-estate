@@ -8,6 +8,7 @@ from .forms import AdminAuthenticationForm
 app_name = "estate"
 
 urlpatterns = [
+    path("media/<path:path>", views.serve_media, name="media"),
     path("", views.home, name="home"),
     path(
         "admin4111/login/",
