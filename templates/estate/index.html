@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#17231d">
     <meta name="description" content="Browse land for sale from Ochudo Lands and Estate. Compare locations, plot details, photos, and videos, and contact us to confirm availability.">
+    <meta name="estate-api-base" content="{{ api_base_url|default:'' }}">
     <title>Land for Sale | Ochudo Lands and Estate</title>
     <link rel="icon" type="image/svg+xml" href="{% static 'estate/ochudo-mark.svg' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -205,6 +206,6 @@
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="{% static 'estate/app.js' %}?v=3"></script>
+    <script src="{% static 'estate/app.js' %}?v=4"></script>
   </body>
 </html>

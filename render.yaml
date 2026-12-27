@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: ochudo-lands-django-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate --noinput && python manage.py ensure_admin
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/public-data/
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://ochudo-lands.netlify.app
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ochudo-lands-postgres
+          property: connectionString
+
+databases:
+  - name: ochudo-lands-postgres
+    databaseName: ochudo_lands
+    user: ochudo_lands
+    plan: free
+    region: frankfurt

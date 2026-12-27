@@ -145,6 +145,7 @@ const translations = {
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
+const apiBaseUrl = $('meta[name="estate-api-base"]')?.content.trim().replace(/\/+$/, "") || "";
 let language = localStorage.getItem("ochudo-language") || "en";
 let listings = [];
 let remoteWhatsappNumber = "";
@@ -158,6 +159,10 @@ const reducedMotionPreference = window.matchMedia("(prefers-reduced-motion: redu
 let activeBackgroundIndex = 0;
 let backgroundTimer = null;
 let backgroundPlaying = !reducedMotionPreference.matches;
+
+function apiUrl(path) {
+  return new URL(path, apiBaseUrl || window.location.origin).href;
+}
 
 async function readMedia(id) {
   const listing = listings.find(item => String(item.id) === String(id));
@@ -454,7 +459,7 @@ function persistSavedListings() {
 
 async function initializeListings() {
   try {
-    const response = await fetch("/api/public-data/", {
+    const response = await fetch(apiUrl("/api/public-data/"), {
       headers: { Accept: "application/json" }
     });
     const result = await response.json();
@@ -464,7 +469,9 @@ async function initializeListings() {
       ...listing,
       id: String(listing.id),
       createdAt: new Date(listing.createdAt).getTime(),
-      media: Array.isArray(listing.media) ? listing.media : []
+      media: Array.isArray(listing.media)
+        ? listing.media.map(media => ({ ...media, url: new URL(media.url, apiBaseUrl || window.location.origin).href }))
+        : []
     }));
     remoteWhatsappNumber = result.whatsappNumber || "";
   } catch (error) {
@@ -545,6 +552,7 @@ $("#clear-filters").addEventListener("click", () => {
   renderListings();
 });
 $("#current-year").textContent = new Date().getFullYear();
+$(".admin-open").href = apiUrl("/admin4111/");
 
 document.addEventListener("click", event => {
   const saveTrigger = event.target.closest("[data-save-listing]");

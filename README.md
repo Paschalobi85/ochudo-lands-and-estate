@@ -25,9 +25,17 @@ The public contact section displays the business email and address. The WhatsApp
 
 Set a unique `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=false`, and set `DJANGO_ALLOWED_HOSTS` to the deployed hostnames. Configure production database, persistent media storage, HTTPS, and static file serving before deployment. Do not use Django's development server in production.
 
-### Vercel
+### Django backend on Vercel
 
 Vercel detects the Django project from `manage.py` and serves collected static files. Set `DJANGO_SECRET_KEY` and `DATABASE_URL` in the Vercel project environment for **Production, Preview, and Development**. Use a persistent PostgreSQL database for `DATABASE_URL`; SQLite and uploaded media on a Vercel Function are not persistent. The build runs Django migrations against that database. Set `DJANGO_ALLOWED_HOSTS` for any custom domains. Vercel deployment hostnames are allowed automatically. Configure persistent object storage for uploaded listing media before enabling uploads in production.
+
+### Netlify frontend
+
+Netlify serves the generated static homepage from `dist/`; the Django API and admin run on a separate backend. `netlify.toml` sets `DJANGO_API_BASE_URL` to the Render service URL defined below; override it in Netlify if the backend URL differs. On the backend, set `CORS_ALLOWED_ORIGINS` to the Netlify site origin, such as `https://ochudo-lands.netlify.app`. Add any Netlify custom domain to that comma-separated origin list as well. Netlify's build fails with a clear error if the backend URL is missing or invalid.
+
+### Render preview backend
+
+Create a Render Blueprint from this repository's `render.yaml` to provision the Django API and PostgreSQL database. Render prompts securely for `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD` when creating the Blueprint. The free database expires after 30 days, the web service may spin down, and uploaded listing media is not persistent; use durable paid database and object storage for production.
 
 ## Website imagery
 

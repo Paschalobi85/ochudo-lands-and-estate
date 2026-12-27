@@ -1,0 +1,6 @@
+[build]
+command = "python3 -m pip install -r requirements.txt && python3 netlify_build.py"
+publish = "dist"
+
+[build.environment]
+DJANGO_API_BASE_URL = "https://ochudo-lands-django-api.onrender.com"

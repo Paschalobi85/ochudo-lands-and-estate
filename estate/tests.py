@@ -1,7 +1,9 @@
 import json
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -86,9 +88,39 @@ class AdminAccessTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(SiteSettings.objects.get(pk=1).whatsapp_number, "")
 
+    def test_deployment_superuser_is_created_once_without_password_reset(self):
+        email = "deployment-admin@example.com"
+        user_model = get_user_model()
+        env = {
+            "DJANGO_SUPERUSER_EMAIL": email,
+            "DJANGO_SUPERUSER_PASSWORD": "Initial-password-42!",
+        }
+        with patch.dict("os.environ", env):
+            call_command("ensure_admin")
+        user = user_model.objects.get(username=email)
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.check_password("Initial-password-42!"))
+
+        env["DJANGO_SUPERUSER_PASSWORD"] = "Changed-password-43!"
+        with patch.dict("os.environ", env):
+            call_command("ensure_admin")
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("Initial-password-42!"))
+
     def test_public_data_starts_with_updated_whatsapp_number(self):
         response = self.client.get(reverse("estate:public-data"))
         self.assertEqual(response.json()["whatsappNumber"], "2347045866425")
+
+    @override_settings(CORS_ALLOWED_ORIGINS=["https://ochudo-lands.netlify.app"])
+    def test_public_data_allows_configured_netlify_origin(self):
+        response = self.client.get(
+            reverse("estate:public-data"),
+            HTTP_ORIGIN="https://ochudo-lands.netlify.app",
+        )
+        self.assertEqual(
+            response["Access-Control-Allow-Origin"],
+            "https://ochudo-lands.netlify.app",
+        )
 
     def test_superuser_can_create_update_status_and_delete_listing(self):
         self.client.force_login(self.admin)
