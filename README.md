@@ -25,6 +25,10 @@ The public contact section displays the business email and address. The WhatsApp
 
 Set a unique `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=false`, and set `DJANGO_ALLOWED_HOSTS` to the deployed hostnames. Configure production database, persistent media storage, HTTPS, and static file serving before deployment. Do not use Django's development server in production.
 
+### Vercel
+
+Vercel detects the Django project from `manage.py` and serves collected static files. Set `DJANGO_SECRET_KEY` and `DATABASE_URL` in the Vercel project environment for **Production, Preview, and Development**. Use a persistent PostgreSQL database for `DATABASE_URL`; SQLite and uploaded media on a Vercel Function are not persistent. The build runs Django migrations against that database. Set `DJANGO_ALLOWED_HOSTS` for any custom domains. Vercel deployment hostnames are allowed automatically. Configure persistent object storage for uploaded listing media before enabling uploads in production.
+
 ## Website imagery
 
 The land and home photographs are sourced from Unsplash and bundled locally in `static/estate/images/`:
